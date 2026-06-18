@@ -1,0 +1,517 @@
+/* =====================================================================
+   PIXEL ART TEMA — Kurtarma Macerası 🖤
+   Retro/8-bit görünüm: pixel font, köşeli çerçeveler, sert gölgeler,
+   tarama çizgileri. Renk paleti morumsu-pembe karanlık atmosfer.
+   ===================================================================== */
+:root {
+  --pink: #ff2e93;
+  --pink-d: #7a1247;
+  --purple: #c77dff;
+  --ink: #1a0f2e;        /* en koyu hat rengi (pixel kenar) */
+  --panel: #2a1840;      /* panel zemini */
+  --panel-d: #160a26;    /* panel alt zemini */
+  --text: #e9ddff;
+  --text-soft: #b59ad8;
+  --pixel: 4px;          /* temel pixel birimi */
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  /* Türkçe karakterleri destekleyen pixel/terminal font */
+  font-family: "VT323", "Courier New", monospace;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+body {
+  background: #050309;
+  background-image:
+    /* hafif pixel ızgara dokusu */
+    repeating-linear-gradient(0deg, rgba(120,80,180,0.05) 0 2px, transparent 2px 4px),
+    repeating-linear-gradient(90deg, rgba(120,80,180,0.05) 0 2px, transparent 2px 4px),
+    radial-gradient(circle at 50% 30%, #1a1430 0%, #0c0a18 70%, #050309 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+img { image-rendering: pixelated; }
+
+#app {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  max-width: 900px;
+  max-height: 100vh;
+  margin: 0 auto;
+  overflow: hidden;
+  box-shadow: 0 0 0 4px #050309, 0 0 0 8px #1a0f2e;
+}
+
+/* CRT tarama çizgileri — sadece oyun katmanı üzerinde (modallar üstte kalır) */
+#app::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg, rgba(0,0,0,0.22) 0 2px, transparent 2px 4px);
+  opacity: 0.55;
+}
+
+#game {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* ===================== Üst bilgi (HUD) ===================== */
+#hud {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 12px 14px;
+  pointer-events: none;
+}
+
+#score, #lives {
+  font-size: 30px;
+  line-height: 1;
+  letter-spacing: 1px;
+  color: #fff;
+  background: rgba(20, 10, 36, 0.82);
+  padding: 6px 10px;
+  box-shadow: 0 0 0 3px var(--ink), 4px 4px 0 3px rgba(0,0,0,0.5);
+  text-shadow: 2px 2px 0 #7a1247;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#lives { gap: 4px; }
+
+/* Pixel HUD ikonları (skor kalbi + can yuvaları) */
+.pix-icon {
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  filter: drop-shadow(2px 2px 0 rgba(0, 0, 0, 0.6));
+}
+.icon-score { filter: drop-shadow(2px 2px 0 rgba(0, 0, 0, 0.6)) drop-shadow(0 0 6px rgba(255, 60, 130, 0.5)); }
+.hud-num { display: inline-block; }
+
+#levelLabel {
+  font-size: 20px;
+  line-height: 1.1;
+  color: #ffe14d;
+  letter-spacing: 1px;
+  text-align: center;
+  flex: 1;
+  margin: 0 8px;
+  text-transform: uppercase;
+  text-shadow: 2px 2px 0 #000;
+  align-self: center;
+}
+
+/* ===================== Oyun içi aşk mesajı ===================== */
+#loveMessage {
+  position: absolute;
+  top: 24%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.7);
+  z-index: 6;
+  max-width: 84%;
+  text-align: center;
+  font-size: 34px;
+  line-height: 1.15;
+  color: #fff;
+  letter-spacing: 1px;
+  text-shadow: 3px 3px 0 #b0246e, 0 0 14px rgba(255, 95, 162, 0.7);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s steps(3), transform 0.2s steps(3);
+}
+
+#loveMessage.show {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+/* ===================== Daktilo ipucu kutusu ===================== */
+#tipBox {
+  position: absolute;
+  left: 50%;
+  bottom: 120px;
+  transform: translateX(-50%) translateY(10px);
+  z-index: 6;
+  max-width: 86%;
+  min-width: 240px;
+  pointer-events: none;
+  background: rgba(20, 10, 36, 0.92);
+  color: var(--text);
+  font-family: "VT323", monospace;
+  font-size: 23px;
+  line-height: 1.3;
+  letter-spacing: 0.5px;
+  text-align: center;
+  white-space: pre-line;
+  padding: 14px 18px 12px;
+  box-shadow:
+    0 0 0 3px var(--ink),
+    0 0 0 6px var(--purple),
+    0 0 0 9px var(--ink),
+    7px 7px 0 9px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.15s steps(2), transform 0.15s steps(2);
+}
+
+#tipBox.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+
+.tip-label {
+  display: block;
+  font-size: 16px;
+  letter-spacing: 4px;
+  color: #ffe14d;
+  text-shadow: 2px 2px 0 #000;
+  margin-bottom: 6px;
+}
+
+#tipText { text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.6); }
+
+.tip-cursor {
+  display: inline-block;
+  width: 10px;
+  height: 20px;
+  margin-left: 3px;
+  background: var(--pink);
+  vertical-align: -3px;
+  animation: tipBlink 0.5s steps(1) infinite;
+}
+
+@keyframes tipBlink {
+  0%, 50% { opacity: 1; }
+  50.01%, 100% { opacity: 0; }
+}
+
+/* ===================== Telefon kontrolleri ===================== */
+#controls {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 7;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 20px 22px;
+  pointer-events: none;
+}
+
+#controls .pad { display: flex; gap: 16px; pointer-events: none; }
+
+.ctrl {
+  pointer-events: auto;
+  width: 66px;
+  height: 66px;
+  margin: 0;
+  font-size: 30px;
+  line-height: 1;
+  color: #f3e9ff;
+  background: #3a2360;
+  border: none;
+  border-radius: 0;
+  box-shadow: 0 0 0 3px var(--ink), 4px 4px 0 3px #160a26;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: none;
+}
+
+.ctrl:active {
+  transform: translate(4px, 4px);
+  background: #5a3a90;
+  box-shadow: 0 0 0 3px var(--ink);
+}
+
+.ctrl.jump {
+  width: 82px;
+  height: 82px;
+  font-size: 40px;
+  background: #8c1a3e;
+  box-shadow: 0 0 0 3px var(--ink), 4px 4px 0 3px #160a26;
+}
+.ctrl.jump:active { background: #b0246e; box-shadow: 0 0 0 3px var(--ink); }
+
+/* ===================== Kaplama ekranları (modallar) ===================== */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(5, 3, 12, 0.82);
+  /* pixel dither/karartma — blur yerine */
+  background-image: repeating-linear-gradient(
+    0deg, rgba(0,0,0,0.25) 0 2px, transparent 2px 4px);
+}
+
+.overlay.hidden { display: none; }
+
+.card {
+  width: 100%;
+  max-width: 380px;
+  background: var(--panel);
+  background-image: linear-gradient(180deg, #2a1840 0%, #160a26 100%);
+  border: none;
+  border-radius: 0;
+  padding: 28px 24px;
+  text-align: center;
+  /* çok katmanlı sert pixel çerçeve */
+  box-shadow:
+    0 0 0 4px var(--ink),
+    0 0 0 8px var(--purple),
+    0 0 0 12px var(--ink),
+    10px 10px 0 12px rgba(0, 0, 0, 0.55);
+  animation: pop 0.18s steps(3);
+}
+
+@keyframes pop {
+  from { transform: scale(0.8); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.card h1 {
+  font-size: 38px;
+  line-height: 1.05;
+  color: var(--pink);
+  margin-bottom: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  text-shadow: 3px 3px 0 #4a0a28, 0 0 12px rgba(255, 60, 130, 0.4);
+}
+
+.card p {
+  font-size: 21px;
+  line-height: 1.35;
+  color: var(--text-soft);
+  margin: 8px 0;
+  letter-spacing: 0.5px;
+}
+
+.subtitle {
+  font-size: 24px !important;
+  color: #ff8ec4 !important;
+  text-shadow: 2px 2px 0 #4a0a28;
+}
+
+.chapter {
+  font-size: 18px !important;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: #9a86c0 !important;
+  margin-bottom: 6px !important;
+}
+
+.story-text {
+  white-space: pre-line;
+  color: var(--text) !important;
+  font-size: 22px !important;
+  line-height: 1.4 !important;
+}
+
+.hint {
+  font-size: 17px !important;
+  color: #ffe14d !important;
+  margin-top: 14px !important;
+  letter-spacing: 0.5px;
+}
+
+.over-message {
+  white-space: pre-line;
+  color: #ff8ec4 !important;
+  font-size: 23px !important;
+  margin-top: 12px !important;
+  line-height: 1.4 !important;
+  text-shadow: 2px 2px 0 #4a0a28;
+}
+
+#partnerImg {
+  max-width: 150px;
+  max-height: 190px;
+  margin: 8px auto 6px;
+  display: block;
+  image-rendering: pixelated;
+  /* pixel çerçeve */
+  box-shadow: 0 0 0 4px var(--ink), 0 0 0 8px var(--pink), 0 0 18px rgba(255, 110, 174, 0.5);
+}
+
+.partner-fallback { font-size: 78px; margin: 6px 0; }
+
+/* ===================== Kilit / bulmaca ekranı ===================== */
+.lock-emoji {
+  font-size: 52px;
+  line-height: 1;
+  margin-bottom: 10px;
+}
+
+.lock-input {
+  width: 100%;
+  margin-top: 18px;
+  padding: 14px 14px;
+  font-family: "VT323", monospace;
+  font-size: 30px;
+  text-align: center;
+  letter-spacing: 4px;
+  color: #fff;
+  background: #0c0816;
+  border: none;
+  border-radius: 0;
+  outline: none;
+  user-select: text;
+  box-shadow: inset 0 0 0 3px var(--purple), 0 0 0 4px var(--ink);
+  transition: none;
+}
+
+.lock-input::placeholder { color: #6f5f90; letter-spacing: 2px; }
+
+.lock-input:focus {
+  box-shadow: inset 0 0 0 3px var(--pink), 0 0 0 4px var(--ink), 0 0 16px rgba(255, 60, 130, 0.4);
+}
+
+.lock-error {
+  min-height: 24px;
+  margin: 12px 0 0 !important;
+  font-size: 19px !important;
+  color: #ff7a9c !important;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.shake { animation: shake 0.3s steps(2); }
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-8px); }
+  50% { transform: translateX(8px); }
+  75% { transform: translateX(-5px); }
+}
+
+/* ===================== Berkay'ın notları ekranı ===================== */
+.note-card {
+  position: relative;
+  overflow: hidden;
+  max-width: 420px;
+}
+
+.note-emoji {
+  font-size: 56px;
+  line-height: 1;
+  margin: 4px 0 10px;
+  animation: noteBeat 0.9s steps(2) infinite;
+}
+
+@keyframes noteBeat {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.18); }
+}
+
+.note-text {
+  white-space: pre-line;
+  color: #fff !important;
+  font-size: 24px !important;
+  line-height: 1.45 !important;
+  min-height: 96px;             /* yazarken kart zıplamasın */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-shadow: 2px 2px 0 #4a0a28;
+}
+
+.note-cursor {
+  display: inline-block;
+  width: 11px;
+  height: 22px;
+  margin-left: 3px;
+  background: var(--pink);
+  vertical-align: -4px;
+  animation: tipBlink 0.5s steps(1) infinite;
+}
+
+/* Kartın arkasında yukarı süzülen pixel kalpler */
+.note-hearts {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.note-hearts .fh {
+  position: absolute;
+  bottom: -24px;
+  image-rendering: pixelated;
+  opacity: 0;
+  animation: floatHeart linear forwards;
+}
+
+@keyframes floatHeart {
+  0% { transform: translateY(0) scale(1); opacity: 0; }
+  15% { opacity: 0.9; }
+  100% { transform: translateY(-360px) scale(1.4); opacity: 0; }
+}
+
+/* not içeriği kalplerin üstünde kalsın */
+.note-card .chapter,
+.note-card .note-emoji,
+.note-card .note-text,
+.note-card #noteBtn { position: relative; z-index: 1; }
+
+/* ===================== Butonlar ===================== */
+button {
+  margin-top: 22px;
+  padding: 12px 30px;
+  font-family: "VT323", monospace;
+  font-size: 26px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #fff;
+  background: var(--pink);
+  border: none;
+  border-radius: 0;
+  cursor: pointer;
+  text-shadow: 2px 2px 0 var(--pink-d);
+  box-shadow: 0 0 0 4px var(--ink), 6px 6px 0 4px #4a0a28;
+  transition: none;
+}
+
+button:hover { background: #ff4fa6; }
+
+button:active {
+  transform: translate(6px, 6px);
+  box-shadow: 0 0 0 4px var(--ink);
+}

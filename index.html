@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0c0a18" />
+  <title>Berkay'ı kurtar!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Kilit / bulmaca ekranı (ilk açılışta görünür) -->
+    <div id="lockScreen" class="overlay">
+      <div class="card">
+        <h1>Hey sen, orada dur!</h1>
+        <p id="riddleText" class="story-text"></p>
+        <input id="lockInput" class="lock-input" type="text" inputmode="numeric"
+               autocomplete="off" placeholder="gg.aa.yyyy" />
+        <p id="lockError" class="lock-error"></p>
+        <button id="lockBtn">Kapıyı aç!</button>
+      </div>
+    </div>
+
+    <!-- Üst bilgi: skor · bölüm · canlar -->
+    <header id="hud">
+      <div id="score">💖 0</div>
+      <div id="levelLabel"></div>
+      <div id="lives"></div>
+    </header>
+
+    <!-- Oyun alanı -->
+    <canvas id="game"></canvas>
+
+    <!-- Belirip kaybolan aşk mesajı -->
+    <div id="loveMessage"></div>
+
+    <!-- Daktilo (typewriter) ipucu kutusu -->
+    <div id="tipBox">
+      <span class="tip-label">İPUCU</span>
+      <span id="tipText"></span><span class="tip-cursor"></span>
+    </div>
+
+    <!-- Telefon kontrolleri -->
+    <div id="controls">
+      <div class="pad">
+        <button class="ctrl" id="btnLeft" aria-label="sol">◀</button>
+        <button class="ctrl" id="btnRight" aria-label="sağ">▶</button>
+      </div>
+      <button class="ctrl jump" id="btnJump" aria-label="zıpla">⤴</button>
+    </div>
+
+    <!-- Başlangıç ekranı -->
+    <div id="startScreen" class="overlay hidden">
+      <div class="card">
+        <h1>Zamanında yetiştin!</h1>
+        <p class="subtitle">Hoş geldin, <span id="startName"></span>!</p>
+        <p id="startText" class="story-text"></p>
+        <button id="startBtn">Hazırsan tıkla!</button>
+      </div>
+    </div>
+
+    <!-- Hikâye / bölüm geçiş ekranı -->
+    <div id="storyScreen" class="overlay hidden">
+      <div class="card">
+        <p class="chapter" id="storyChapter"></p>
+        <h1 id="storyTitle"></h1>
+        <p id="storyText" class="story-text"></p>
+        <button id="storyBtn">Başlamak için tıkla!</button>
+      </div>
+    </div>
+
+    <!-- Oyun sonu (başarısız) ekranı -->
+    <div id="overScreen" class="overlay hidden">
+      <div class="card">
+        <h1>Karanlık seni yendi.</h1>
+        <p id="overMessage" class="over-message"></p>
+        <p>Topladığın kalp: <strong id="finalScore">0</strong></p>
+        <button id="restartBtn">Tekrar dene!</button>
+      </div>
+    </div>
+
+    <!-- Final: kurtarma ekranı -->
+    <div id="winScreen" class="overlay hidden">
+      <div class="card">
+        <h1>BAŞARDIN, BERKAY'I KURTARDIN!</h1>
+        <p id="winMessage" class="over-message"></p>
+        <p>Topladığın kalp: <strong id="winScore">0</strong></p>
+        <button id="playAgainBtn">NOTU OKU!</button>
+      </div>
+    </div>
+
+    <!-- Berkay'ın notları ekranı -->
+    <div id="noteScreen" class="overlay hidden">
+      <div class="card note-card">
+        <div class="note-hearts" id="noteHearts"></div>
+        <p class="chapter" id="noteCounter"></p>
+        <div class="note-emoji">💌</div>
+        <p class="note-text"><span id="noteText"></span><span class="note-cursor"></span></p>
+        <button id="noteBtn">Okumaya Devam Et</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
